@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TRINETRA - Your Digital Guardian</title>
+<style>
+:root{
+  --bg:#0a0e1a; --bg2:#111830; --card:#161f38; --card2:#1c2745;
+  --accent:#22d3ee; --accent2:#34d399; --warn:#fbbf24; --danger:#f87171;
+  --text:#e8edf7; --dim:#8b96b0; --line:#24304f;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#05070f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--text);display:flex;justify-content:center}
+#phone{width:100%;max-width:430px;height:100dvh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:480px){#phone{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* status bar */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;font-size:12px;color:var(--dim);flex-shrink:0}
+.statusbar .sicons{display:flex;gap:6px;align-items:center}
+
+/* screens */
+.screen{flex:1;overflow-y:auto;padding:0 16px 90px;display:none;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:block;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* header */
+.apphead{padding:14px 4px 10px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;flex-shrink:0}
+.apphead h1{font-size:19px;letter-spacing:2px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.apphead .sub{font-size:10px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.demotag{margin-left:auto;font-size:9px;font-weight:700;color:#05070f;background:var(--warn);padding:3px 8px;border-radius:20px;letter-spacing:.5px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600}
+.big{font-size:26px;font-weight:800}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600}
+.pill.ok{background:rgba(52,211,153,.15);color:var(--accent2)}
+.pill.warn{background:rgba(251,191,36,.15);color:var(--warn)}
+.pill.bad{background:rgba(248,113,113,.15);color:var(--danger)}
+.pill.info{background:rgba(34,211,238,.12);color:var(--accent)}
+.batterybar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.batterybar div{height:100%;background:var(--accent2);border-radius:3px}
+
+/* buttons */
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#05070f}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn-danger{background:linear-gradient(90deg,#ef4444,#f87171);color:#fff}
+
+/* bottom nav */
+.bottomnav{position:absolute;bottom:0;left:0;right:0;background:rgba(10,14,26,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(10px + env(safe-area-inset-bottom));flex-shrink:0}
+.navbtn{flex:1;background:none;border:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10px;cursor:pointer}
+.navbtn svg{width:22px;height:22px}
+.navbtn.active{color:var(--accent)}
+
+/* splash */
+#splash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#14204a 0%,var(--bg) 65%);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;transition:opacity .4s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .biglogo{width:96px;height:96px;margin-bottom:18px;filter:drop-shadow(0 0 24px rgba(34,211,238,.4))}
+#splash h1{font-size:30px;letter-spacing:5px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash .tag{color:var(--dim);margin:8px 0 30px;font-size:14px;letter-spacing:1px}
+#splash .note{color:var(--dim);font-size:11px;margin-top:18px;line-height:1.5;max-width:280px}
+.eye-pulse{animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* shield scan */
+.scanring{width:150px;height:150px;margin:14px auto;position:relative}
+.scanring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.scanring .track{stroke:var(--line)}
+.scanring .prog{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+.scanring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.scanring .pct small{font-size:10px;color:var(--dim);font-weight:600;letter-spacing:1px}
+.approw{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.approw:last-child{border-bottom:none}
+.appicon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.approw .nm{font-size:13px;font-weight:600}
+.approw .dt{font-size:11px;color:var(--dim)}
+
+/* usage bars */
+.ubar{margin-bottom:14px}
+.ubar .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.ubar .top .t{color:var(--dim)}
+.ubar .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.ubar .bar div{height:100%;border-radius:4px}
+.daychart{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}
+.daychart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.daychart .b{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--accent),rgba(34,211,238,.25))}
+.daychart .b.today{background:linear-gradient(180deg,var(--accent2),rgba(52,211,153,.25))}
+.daychart .lbl{font-size:9px;color:var(--dim)}
+
+/* sos */
+.soswrap{display:flex;flex-direction:column;align-items:center;padding:26px 0 10px}
+.sosbtn{width:170px;height:170px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:26px;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:0 0 40px rgba(239,68,68,.45);transition:transform .15s}
+.sosbtn:active{transform:scale(.94)}
+.sosbtn.holding{animation:sospulse .8s infinite}
+@keyframes sospulse{0%,100%{box-shadow:0 0 40px rgba(239,68,68,.45)}50%{box-shadow:0 0 70px rgba(239,68,68,.85)}}
+.holdhint{color:var(--dim);font-size:12px;margin-top:14px}
+.sosring{position:absolute;inset:-12px;border-radius:50%;border:3px solid rgba(248,113,113,.5);opacity:0}
+.holding .sosring{animation:ring .8s infinite}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+#sosalert{display:none}
+#sosalert.show{display:block;animation:fadein .3s}
+.alertline{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.alertline:last-child{border:none}
+.alertline .ic{width:28px;height:28px;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.maptile{height:150px;border-radius:12px;background:linear-gradient(135deg,#132039,#0e1a30);border:1px solid var(--line);position:relative;overflow:hidden;margin-top:6px}
+.maptile .grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px;opacity:.5}
+.maptile .road{position:absolute;background:#2b3d66}
+.mappin{position:absolute;top:44%;left:52%;transform:translate(-50%,-100%)}
+.mappin .dot{width:14px;height:14px;background:var(--danger);border-radius:50%;border:3px solid #fff;margin:0 auto}
+.mappin .lbl{background:#05070f;border:1px solid var(--danger);color:#fff;font-size:10px;padding:3px 8px;border-radius:10px;margin-top:4px;white-space:nowrap}
+
+/* learn */
+.scamcard{border-left:4px solid var(--danger)}
+.scamcard.safe{border-left-color:var(--accent2)}
+.qbtn{display:block;width:100%;margin-top:8px;padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:13px;text-align:left;cursor:pointer}
+.qbtn:active{transform:scale(.99)}
+.qbtn.right{background:rgba(52,211,153,.18);border-color:var(--accent2)}
+.qbtn.wrong{background:rgba(248,113,113,.18);border-color:var(--danger)}
+.expl{font-size:12px;color:var(--dim);margin-top:8px;display:none;line-height:1.5}
+.expl.show{display:block}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#05070f;border:1px solid var(--accent);color:var(--text);padding:10px 18px;border-radius:24px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:60}
+.toast.show{opacity:1}
+.foot{text-align:center;color:var(--dim);font-size:10px;padding:16px 0 4px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="phone">
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <svg class="biglogo eye-pulse" viewBox="0 0 100 100" fill="none">
+      <path d="M50 18 C28 18 12 38 8 50 C12 62 28 82 50 82 C72 82 88 62 92 50 C88 38 72 18 50 18Z" stroke="url(#g1)" stroke-width="5" fill="rgba(34,211,238,.07)"/>
+      <circle cx="50" cy="50" r="17" stroke="url(#g1)" stroke-width="5" fill="none"/>
+      <circle cx="50" cy="50" r="7" fill="url(#g1)"/>
+      <path d="M50 2 L50 12" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+    </svg>
+    <h1>TRINETRA</h1>
+    <div class="tag">YOUR DIGITAL GUARDIAN</div>
+    <button class="btn btn-primary" style="max-width:230px" onclick="enterApp()">Enter Demo</button>
+    <div class="note">Interactive demo build.<br>All names, devices, locations and alerts shown are fictional sample data. No real monitoring takes place.</div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <div class="sicons">
+      <svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#8b96b0"/><rect x="4.5" y="5" width="3" height="7" rx="1" fill="#8b96b0"/><rect x="9" y="2.5" width="3" height="9.5" rx="1" fill="#8b96b0"/><rect x="13" y="0" width="3" height="12" rx="1" fill="#8b96b0" opacity=".4"/></svg>
+      <svg width="22" height="12" viewBox="0 0 25 12"><rect x="0" y="0.5" width="21" height="11" rx="3" fill="none" stroke="#8b96b0"/><rect x="2" y="2.5" width="14" height="7" rx="1.5" fill="#34d399"/><rect x="22" y="4" width="3" height="5" rx="1.5" fill="#8b96b0"/></svg>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="apphead">
+      <svg class="logo" viewBox="0 0 100 100" fill="none"><path d="M50 18 C28 18 12 38 8 50 C12 62 28 82 50 82 C72 82 88 62 92 50 C88 38 72 18 50 18Z" stroke="url(#g2)" stroke-width="6" fill="none"/><circle cx="50" cy="50" r="16" stroke="url(#g2)" stroke-width="6" fill="none"/><circle cx="50" cy="50" r="7" fill="url(#g2)"/><defs><linearGradient id="g2" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs></svg>
+      <div><h1>TRINETRA</h1><div class="sub">Parent Dashboard</div></div>
+      <span class="demotag">DEMO</span>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="appicon" style="background:linear-gradient(135deg,#22d3ee,#0ea5e9);width:44px;height:44px;font-size:20px">📱</div>
+        <div class="grow">
+          <div style="font-weight:700;font-size:15px">Aarav's Phone <span style="color:var(--dim);font-weight:400;font-size:11px">(sample child device)</span></div>
+          <div style="color:var(--dim);font-size:11px;margin-top:2px">Galaxy A54 · Last seen just now</div>
+        </div>
+        <span class="pill ok">Protected</span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <span style="font-size:11px;color:var(--dim)">Battery 64%</span>
+        <div class="grow batterybar"><div style="width:64%"></div></div>
+        <span style="font-size:11px;color:var(--accent2)">Online</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Today's snapshot</h3>
+      <div class="row" style="text-align:center">
+        <div class="grow"><div class="big" style="color:var(--accent)">3h 12m</div><div style="font-size:10px;color:var(--dim)">SCREEN TIME</div></div>
+        <div class="grow"><div class="big" style="color:var(--warn)">2</div><div style="font-size:10px;color:var(--dim)">ALERTS</div></div>
+        <div class="grow"><div class="big" style="color:var(--accent2)">18</div><div style="font-size:10px;color:var(--dim)">APPS SCANNED</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Latest alerts</h3>
+      <div class="alertline"><div class="ic">🚫</div><div class="grow"><div style="font-weight:600">Blocked install attempt</div><div style="font-size:11px;color:var(--dim)">Unverified APK "FreeGame Mod" · 4:12 PM</div></div><span class="pill bad">Blocked</span></div>
+      <div class="alertline"><div class="ic">🌐</div><div class="grow"><div style="font-weight:600">Unsafe website filtered</div><div style="font-size:11px;color:var(--dim)">Adult-content category · 2:48 PM</div></div><span class="pill warn">Filtered</span></div>
+      <div class="alertline"><div class="ic">✅</div><div class="grow"><div style="font-weight:600">APK Shield scan clean</div><div style="font-size:11px;color:var(--dim)">18 apps · 611-indicator engine · 9:00 AM</div></div><span class="pill ok">Clean</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Location</h3>
+      <div class="maptile">
+        <div class="grid"></div>
+        <div class="road" style="top:60%;left:-5%;width:110%;height:10px;transform:rotate(-6deg)"></div>
+        <div class="road" style="top:-5%;left:40%;width:10px;height:110%;transform:rotate(10deg)"></div>
+        <div class="mappin"><div class="dot"></div><div class="lbl">Aarav · Near School (sample)</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-top:8px">Sample location · Geofence "School" active · Demo data</div>
+    </div>
+    <div class="foot">TRINETRA by CYBER Helps Technology<br>Demo build · fictional sample data</div>
+  </div>
+
+  <!-- SHIELD -->
+  <div class="screen" id="s-shield">
+    <div class="apphead">
+      <div class="grow"><h1 style="font-size:16px">APK SHIELD</h1><div class="sub">Stalkerware &amp; Spyware Scan</div></div>
+      <span class="demotag">DEMO</span>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="scanring" id="ring">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" stroke-width="9" fill="none"/><circle class="prog" id="prog" cx="60" cy="60" r="52" stroke-width="9" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <div class="pct"><span id="pct">0%</span><small id="scanstate">READY</small></div>
+      </div>
+      <button class="btn btn-primary" id="scanbtn" onclick="runScan()">Run Scan</button>
+      <div style="font-size:11px;color:var(--dim);margin-top:10px">On-device 611-indicator detection engine<br>Scans happen on the phone. Nothing is uploaded.</div>
+    </div>
+    <div class="card" id="scanresults" style="display:none">
+      <h3>Scan results (sample)</h3>
+      <div class="approw"><div class="appicon" style="background:#1c2745">📷</div><div class="grow"><div class="nm">Camera</div><div class="dt">System app · signed</div></div><span class="pill ok">Safe</span></div>
+      <div class="approw"><div class="appicon" style="background:#1c2745">💬</div><div class="grow"><div class="nm">ChatApp</div><div class="dt">Play Store · verified</div></div><span class="pill ok">Safe</span></div>
+      <div class="approw"><div class="appicon" style="background:#3f1d1d">👁️</div><div class="grow"><div class="nm">System Update Tool</div><div class="dt">Sideloaded · hidden icon · accessibility abuse</div></div><span class="pill bad">Spyware</span></div>
+      <div class="approw"><div class="appicon" style="background:#3a2f14">🎮</div><div class="grow"><div class="nm">FreeGame Mod</div><div class="dt">Sideloaded APK · excessive permissions</div></div><span class="pill warn">Risky</span></div>
+      <div class="approw"><div class="appicon" style="background:#1c2745">🗺️</div><div class="grow"><div class="nm">Maps</div><div class="dt">Play Store · verified</div></div><span class="pill ok">Safe</span></div>
+      <button class="btn btn-danger" style="margin-top:12px" onclick="toast('Sample action: stalkerware removed (demo)')">Remove 1 threat</button>
+    </div>
+    <div class="card">
+      <h3>What it catches</h3>
+      <div style="font-size:13px;color:var(--dim);line-height:1.9">
+        👁️ Stalkerware &amp; spy apps (611 known indicators)<br>
+        🔓 Sideloaded APKs from outside Play Store<br>
+        🎭 Hidden-icon and disguise techniques<br>
+        🎙️ Mic / camera / location permission abuse<br>
+        ♿ Accessibility-service hijacking
+      </div>
+    </div>
+    <div class="foot">Demo build · fictional sample data</div>
+  </div>
+
+  <!-- TIME -->
+  <div class="screen" id="s-time">
+    <div class="apphead">
+      <div class="grow"><h1 style="font-size:16px">SCREEN TIME</h1><div class="sub">AI Usage Insights</div></div>
+      <span class="demotag">DEMO</span>
+    </div>
+    <div class="card">
+      <h3>Today · Aarav's Phone (sample)</h3>
+      <div class="big" style="color:var(--accent);margin-bottom:14px">3h 12m <span style="font-size:12px;color:var(--dim);font-weight:400">of 4h limit</span></div>
+      <div class="ubar"><div class="top"><span>▶️ VideoStream</span><span class="t">1h 24m</span></div><div class="bar"><div style="width:44%;background:var(--accent)"></div></div></div>
+      <div class="ubar"><div class="top"><span>🎮 Battle Arena</span><span class="t">58m</span></div><div class="bar"><div style="width:30%;background:var(--accent2)"></div></div></div>
+      <div class="ubar"><div class="top"><span>💬 ChatApp</span><span class="t">35m</span></div><div class="bar"><div style="width:18%;background:var(--warn)"></div></div></div>
+      <div class="ubar"><div class="top"><span>📚 ClassApp</span><span class="t">15m</span></div><div class="bar"><div style="width:8%;background:#a78bfa"></div></div></div>
+    </div>
+    <div class="card">
+      <h3>This week</h3>
+      <div class="daychart">
+        <div class="col"><div class="b" style="height:45%"></div><div class="lbl">M</div></div>
+        <div class="col"><div class="b" style="height:60%"></div><div class="lbl">T</div></div>
+        <div class="col"><div class="b" style="height:38%"></div><div class="lbl">W</div></div>
+        <div class="col"><div class="b" style="height:72%"></div><div class="lbl">T</div></div>
+        <div class="col"><div class="b" style="height:55%"></div><div class="lbl">F</div></div>
+        <div class="col"><div class="b today" style="height:65%"></div><div class="lbl">S</div></div>
+        <div class="col"><div class="b" style="height:8%;opacity:.35"></div><div class="lbl">S</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>AI insight (sample)</h3>
+      <div style="font-size:13px;line-height:1.7;color:var(--dim)">💡 Video watching spikes <b style="color:var(--text)">after 9 PM</b> on school nights. Consider a <b style="color:var(--accent)">Bedtime Lock</b> from 9:30 PM. TRINETRA flags patterns - it never reads private chats.</div>
+      <button class="btn btn-ghost" style="margin-top:12px" onclick="toast('Bedtime Lock 9:30 PM - 6:30 AM set (demo)')">Set Bedtime Lock</button>
+    </div>
+    <div class="foot">Demo build · fictional sample data</div>
+  </div>
+
+  <!-- SOS -->
+  <div class="screen" id="s-sos">
+    <div class="apphead">
+      <div class="grow"><h1 style="font-size:16px">SOS ALERT</h1><div class="sub">One-Touch Emergency</div></div>
+      <span class="demotag">DEMO</span>
+    </div>
+    <div class="card soswrap">
+      <div style="position:relative">
+        <div class="sosring"></div>
+        <button class="sosbtn" id="sosbtn">SOS</button>
+      </div>
+      <div class="holdhint" id="holdhint">Press and hold for 3 seconds</div>
+    </div>
+    <div class="card" id="sosalert">
+      <h3 style="color:var(--danger)">🚨 SOS triggered (demo)</h3>
+      <div class="alertline"><div class="ic">📍</div><div class="grow">Live location shared<span style="display:block;font-size:11px;color:var(--dim)">Sample address · refreshes every 30s</span></div></div>
+      <div class="alertline"><div class="ic">🔋</div><div class="grow">Battery 64% attached<span style="display:block;font-size:11px;color:var(--dim)">So parents can judge urgency</span></div></div>
+      <div class="alertline"><div class="ic">🕒</div><div class="grow">Timestamp logged<span style="display:block;font-size:11px;color:var(--dim)" id="sostime">-</span></div></div>
+      <div class="alertline"><div class="ic">👨‍👩‍👦</div><div class="grow">3 trusted contacts notified<span style="display:block;font-size:11px;color:var(--dim)">SMS + in-app + call fallback</span></div></div>
+      <button class="btn btn-ghost" style="margin-top:12px" onclick="cancelSos()">Cancel alert (I'm safe)</button>
+    </div>
+    <div class="card">
+      <h3>Why families trust it</h3>
+      <div style="font-size:13px;color:var(--dim);line-height:1.9">
+        ⚡ Works from lock screen &amp; power-button pattern<br>
+        📍 Location + battery + timestamp in every alert<br>
+        🔕 Silent mode - no sound on the child's phone<br>
+        🛟 Alerts keep sending until cancelled
+      </div>
+    </div>
+    <div class="foot">Demo build · fictional sample data</div>
+  </div>
+
+  <!-- LEARN -->
+  <div class="screen" id="s-learn">
+    <div class="apphead">
+      <div class="grow"><h1 style="font-size:16px">SCAM SHIELD</h1><div class="sub">Digital Arrest &amp; Fraud Training</div></div>
+      <span class="demotag">DEMO</span>
+    </div>
+    <div class="card scamcard">
+      <h3 style="color:var(--danger)">⚠️ Scenario 1 · "Digital Arrest"</h3>
+      <div style="font-size:13px;line-height:1.6">A video caller in a police uniform says Aarav's Aadhaar is linked to a crime and demands he stays on camera and pays a "verification fee".</div>
+      <button class="qbtn" onclick="answer(this,true)">Hang up. No Indian agency arrests over video call or demands money.</button>
+      <button class="qbtn" onclick="answer(this,false)">Stay on the call and cooperate - it looks official.</button>
+      <div class="expl">✅ There is no such thing as a "digital arrest". Police, CBI and ED never demand money or hold anyone on video call. Hang up and report on <b>1930</b> or cybercrime.gov.in.</div>
+    </div>
+    <div class="card scamcard">
+      <h3 style="color:var(--danger)">⚠️ Scenario 2 · "KYC Expiry"</h3>
+      <div style="font-size:13px;line-height:1.6">An SMS says the bank account will freeze tonight unless KYC is updated through a link.</div>
+      <button class="qbtn" onclick="answer(this,true)">Ignore the link. Open the bank's own app or visit a branch.</button>
+      <button class="qbtn" onclick="answer(this,false)">Tap the link quickly - a frozen account is serious.</button>
+      <div class="expl">✅ Banks never send KYC links by SMS. The link leads to a phishing page that steals card and OTP details.</div>
+    </div>
+    <div class="card scamcard safe">
+      <h3 style="color:var(--accent2)">🛡️ How TRINETRA helps</h3>
+      <div style="font-size:13px;color:var(--dim);line-height:1.9">
+        🚨 Real-time scam-call warning on the child's phone<br>
+        📚 Bite-size scenarios that train the whole family<br>
+        🔗 Phishing-link checks before pages open<br>
+        👨‍👩‍👦 One-tap "Ask a parent" on anything suspicious
+      </div>
+    </div>
+    <div class="foot">TRINETRA by CYBER Helps Technology<br>Demo build · fictional sample data</div>
+  </div>
+
+  <!-- NAV -->
+  <div class="bottomnav">
+    <button class="navbtn active" data-s="s-home" onclick="nav(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button class="navbtn" data-s="s-shield" onclick="nav(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Shield</button>
+    <button class="navbtn" data-s="s-time" onclick="nav(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Time</button>
+    <button class="navbtn" data-s="s-sos" onclick="nav(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>SOS</button>
+    <button class="navbtn" data-s="s-learn" onclick="nav(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Learn</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+function enterApp(){document.getElementById('splash').classList.add('hide');}
+function nav(btn){
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(btn.dataset.s).classList.add('active');
+}
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+/* clock */
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()%12||12;document.getElementById('clock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');}
+tick();setInterval(tick,20000);
+/* shield scan */
+let scanning=false;
+function runScan(){
+  if(scanning)return;scanning=true;
+  const btn=document.getElementById('scanbtn');btn.textContent='Scanning...';btn.style.opacity=.6;
+  document.getElementById('scanresults').style.display='none';
+  let p=0;const prog=document.getElementById('prog'),pct=document.getElementById('pct'),st=document.getElementById('scanstate');
+  st.textContent='SCANNING';
+  const iv=setInterval(()=>{
+    p+=Math.random()*7+2;if(p>100)p=100;
+    prog.style.strokeDashoffset=326.7*(1-p/100);pct.textContent=Math.floor(p)+'%';
+    if(p>=100){clearInterval(iv);st.textContent='DONE';st.style.color='var(--accent2)';
+      document.getElementById('scanresults').style.display='block';
+      btn.textContent='Run Scan Again';btn.style.opacity=1;scanning=false;}
+  },120);
+}
+/* sos hold */
+const sosbtn=document.getElementById('sosbtn');let holdT=null;
+function startHold(e){e.preventDefault();sosbtn.classList.add('holding');
+  holdT=setTimeout(()=>{triggerSos();},3000);}
+function endHold(){sosbtn.classList.remove('holding');if(holdT){clearTimeout(holdT);holdT=null;}}
+sosbtn.addEventListener('mousedown',startHold);sosbtn.addEventListener('touchstart',startHold,{passive:false});
+sosbtn.addEventListener('mouseup',endHold);sosbtn.addEventListener('mouseleave',endHold);sosbtn.addEventListener('touchend',endHold);
+function triggerSos(){endHold();
+  const d=new Date();
+  document.getElementById('sostime').textContent=d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('sosalert').classList.add('show');
+  document.getElementById('holdhint').textContent='Alert active - demo only';
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+function cancelSos(){document.getElementById('sosalert').classList.remove('show');
+  document.getElementById('holdhint').textContent='Press and hold for 3 seconds';
+  toast('Alert cancelled - contacts notified (demo)');}
+/* quiz */
+function answer(btn,right){
+  const parent=btn.parentElement;
+  parent.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('right','wrong'));
+  btn.classList.add(right?'right':'wrong');
+  parent.querySelector('.expl').classList.add('show');
+}
+</script>
+</body>
+</html>
